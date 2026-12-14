@@ -1,151 +1,56 @@
-# KnowVault Viva Questions and Answers
+# KnowVault viva questions and simple answers
 
-1. **What problem does KnowVault solve?**  
-   It provides an offline personal knowledge base where notes can be organized, searched, connected, revised and analyzed without sending data to a server.
+1. **What is KnowVault?** A local learning manager for resources, notes, tasks, flashcards and quizzes.
+2. **What is the main technology stack?** Java 21, JDBC, MySQL, HTML, CSS, JavaScript and Three.js.
+3. **Why use JDBC?** It lets Java send SQL to MySQL and map the returned rows to data.
+4. **What does Maven do?** It downloads dependencies, compiles the project, runs tests and creates a JAR.
+5. **Where does the app start?** `App.main()` reads configuration, connects to MySQL and starts the local HTTP server.
+6. **What is a class?** A blueprint for objects; `Resource` is a class for saved learning material.
+7. **What is an object?** An instance of a class, such as one `Resource` with a title and URL.
+8. **What is a constructor?** Code that initializes a new object. `Resource` uses one to set its fields.
+9. **What is encapsulation?** Keeping fields private and exposing controlled methods like `title()`.
+10. **Where is inheritance used?** `Resource` and `Note` extend `KnowledgeItem`.
+11. **What is abstraction?** Showing important behavior while hiding details. `KnowledgeItem.summary()` is abstract.
+12. **What is polymorphism?** Different subclasses respond to `summary()` in their own way.
+13. **Where is an interface used?** `Identifiable` defines `id()` and `GenericRepository<T>` defines CRUD methods.
+14. **Why use `this`?** It distinguishes an object's field from a constructor parameter with the same name.
+15. **Why is `String` immutable?** Its value cannot change; operations return a new string.
+16. **Why use `StringBuilder`?** It efficiently builds SQL and CSV text by appending characters.
+17. **Why use `StringBuffer`?** It is synchronized; the Lab builds a thread trace with it.
+18. **What is a wrapper class?** An object form of a primitive, such as `Integer` for `int`.
+19. **What is a checked exception?** One Java requires us to handle or declare, such as `SQLException`.
+20. **What is a custom exception here?** `ValidationException`, used for invalid inputs and routes.
+21. **Why use `finally` in a transaction?** To restore auto-commit after success or failure.
+22. **Why use an ArrayList?** It stores an ordered, resizable list of resources or results.
+23. **Why use a HashSet?** It removes duplicate tag names or titles.
+24. **HashMap vs TreeMap?** HashMap finds values quickly by key; TreeMap keeps keys sorted.
+25. **Why use LinkedHashMap?** It preserves insertion order for records and report fields.
+26. **Why use a PriorityQueue?** It returns the highest-priority study task first.
+27. **What are Iterator and ListIterator?** Tools for walking through a collection; ListIterator can move backward.
+28. **Comparable vs Comparator?** Comparable defines a natural order; Comparator defines a separate chosen order.
+29. **What does `Thread.start()` do?** It asks the JVM to create a new execution path and call `run()` there.
+30. **What happens if we call `run()` directly?** It runs on the current thread, so there is no new thread.
+31. **Why use `join()`?** To wait until a worker thread finishes before reading the result.
+32. **What does `interrupt()` do?** It requests that a thread stop waiting or handle cancellation.
+33. **What is a race condition?** Two threads read/write shared state in an unsafe order and lose updates.
+34. **How is the safe counter fixed?** A synchronized method protects increments so only one thread updates at a time.
+35. **Why use `wait()` and `notifyAll()`?** A producer/consumer waits when a bounded queue cannot proceed and wakes when its state changes.
+36. **What is ExecutorService?** A managed worker pool for running background tasks.
+37. **What are Callable and Future?** Callable returns a value; Future lets the caller wait for it.
+38. **What is a PreparedStatement?** SQL with placeholders whose values are bound separately and safely.
+39. **What is a transaction?** A group of SQL changes that either all commit or all roll back.
+40. **Why use try-with-resources?** It closes connections, statements, result sets and files automatically.
+41. **What is ResultSet?** The cursor over rows returned by a SELECT query.
+42. **What is ResultSetMetaData?** Information about returned columns, such as their count and names.
+43. **What does a Stream filter do?** It keeps only records matching a condition.
+44. **What does `groupingBy()` do?** It groups records by a key, such as resource type.
+45. **Why use generics?** `IdIndex<T>` and `GenericRepository<T>` work safely with different item types.
+46. **What is Optional?** A wrapper indicating that a searched-for item may be absent.
+47. **How is CSV imported?** `FileService` reads rows, parses quoted fields and creates database records.
+48. **Where do dashboard numbers come from?** `AnalyticsService` queries live MySQL data and computes counts and averages.
+49. **How is the 3D effect made?** Three.js renders thousands of moving points on a WebGL canvas and moves them around the pointer.
+50. **What happens when the server restarts?** The session token expires, but study data remains in MySQL.
 
-2. **Why was JavaFX selected?**  
-   JavaFX provides native desktop controls, CSS, charts, animation, concurrency utilities and 3D rendering in one Java ecosystem.
+## Suggested two-minute demonstration
 
-3. **Why use SQLite?**  
-   SQLite is embedded, transactional, portable and requires no database server, making it appropriate for a private offline desktop app.
-
-4. **What is the application's architecture?**  
-   It is layered into model, view, controller, service, repository, database, utility and exception packages.
-
-5. **What does the model layer contain?**  
-   Domain state such as notes, tags, categories, history versions, related-note results and dashboard statistics.
-
-6. **What is the repository layer responsible for?**  
-   It executes JDBC operations and maps relational rows to domain models while hiding SQL from services and UI code.
-
-7. **What is the role of `NoteService`?**  
-   It validates notes, coordinates repository operations, maintains session recency/activity structures and owns background execution.
-
-8. **How is encapsulation demonstrated?**  
-   `Note` fields are private and accessed through methods, so callers do not directly manipulate its storage representation.
-
-9. **Where is inheritance used?**  
-   The application extends JavaFX `Application`, cells extend `ListCell`, and background jobs subclass JavaFX `Task`.
-
-10. **How is polymorphism used in the UI?**  
-    Different charts, panes, controls and 3D/fallback components are handled through the common JavaFX `Node` type.
-
-11. **Why is `GenericRepository<T, ID>` useful?**  
-    It defines a type-safe common CRUD contract while allowing each repository to implement entity-specific SQL.
-
-12. **How are tags represented in the database?**  
-    Tags have their own table and are related to notes through the `note_tags` many-to-many join table.
-
-13. **Why does `note_tags` have a composite primary key?**  
-    `(note_id, tag_id)` prevents the same tag from being attached to one note more than once.
-
-14. **How does search work?**  
-    A parameterized SQL query performs case-insensitive partial matching against note title, content and joined tag names.
-
-15. **Why are search parameters not concatenated into SQL?**  
-    `PreparedStatement` safely binds user input, avoids quoting errors and protects against SQL injection.
-
-16. **What makes search “instant”?**  
-    A short `PauseTransition` debounces typing, after which a background JavaFX `Task` updates the visible list.
-
-17. **How are related notes calculated?**  
-    Jaccard similarity divides the number of shared tags by the size of the union of both notes' tag sets.
-
-18. **Why use a priority queue for recommendations?**  
-    It naturally retrieves the highest-scoring related notes first without manually scanning for each next result.
-
-19. **How is edit history captured?**  
-    Before every update, the current title, content, category, favorite state and tag list are inserted into `note_history`.
-
-20. **Why snapshot before restoring a version?**  
-    It preserves the current state, making restoration reversible through a later history restore.
-
-21. **What is a database transaction?**  
-    It groups multiple statements into one atomic unit that either commits completely or rolls back completely.
-
-22. **Where are transactions important in KnowVault?**  
-    Note/tag saves, history restore, sample initialization and deletion/activity logging use transactions.
-
-23. **What happens if tag insertion fails during a note update?**  
-    The transaction rolls back, so the note, its history snapshot and its tags remain consistent.
-
-24. **How are foreign keys enabled in SQLite?**  
-    `PRAGMA foreign_keys = ON` is executed for every newly opened JDBC connection.
-
-25. **What indexes are defined and why?**  
-    Indexes cover updated-time sorting, category lookup, tag joins and note-history retrieval to speed common queries.
-
-26. **How is data retained after application restart?**  
-    SQLite writes to `~/.knowvault/knowvault.db`, separate from compiled files and build output.
-
-27. **How are dashboard statistics produced?**  
-    SQL counts, sums, groups and sorted queries read live values from notes, tags and categories.
-
-28. **What is the difference between recently edited and frequently viewed?**  
-    Recently edited sorts by `updated_at`; frequently viewed sorts by the persisted `view_count`.
-
-29. **When is view count incremented?**  
-    It increments when an existing note is opened in the editor, not merely when it appears in a list.
-
-30. **How are frequent topics identified?**  
-    Note text is tokenized, common stop words are removed, and Stream `groupingBy` plus counting ranks tokens.
-
-31. **Why keep database work off the JavaFX Application Thread?**  
-    Blocking that thread would freeze painting and input, so background work keeps the UI responsive.
-
-32. **What is the difference between `Runnable` and `Callable`?**  
-    `Runnable` returns no value, while `Callable<T>` returns a value and may throw checked exceptions.
-
-33. **What is a `Future`?**  
-    It represents the eventual result of an asynchronous computation, such as an asynchronously saved note.
-
-34. **Why use `ExecutorService` instead of creating every worker manually?**  
-    A bounded reusable pool controls concurrency, reuses threads and offers managed shutdown.
-
-35. **Where is synchronization required?**  
-    Session recency and activity queues can be accessed from worker threads, so their compound operations are synchronized.
-
-36. **Why are tags stored in a `LinkedHashSet` in `Note`?**  
-    A set prevents duplicates, while linked insertion order gives stable presentation.
-
-37. **Why use a `TreeSet` during tag persistence?**  
-    It creates a deterministic alphabetical order and uses `Tag`'s comparison behavior.
-
-38. **Why are `HashSet`s used in similarity calculation?**  
-    Set intersection and union directly model shared and combined tags and are efficient for membership operations.
-
-39. **How are TXT files written?**  
-    A UTF-8 `FileWriter` wrapped by `BufferedWriter` writes the title, category, tags and content.
-
-40. **How are CSV special characters handled?**  
-    Every text field is quoted and internal quotes are doubled, preserving commas, quotes and newlines.
-
-41. **Why use try-with-resources?**  
-    It closes connections, statements, result sets and file streams reliably even when exceptions occur.
-
-42. **What custom exceptions exist?**  
-    `KnowVaultException` represents application failures, and `ValidationException` specializes it for invalid input.
-
-43. **How does the 3D sphere work?**  
-    A material-lit `Sphere` sits in a depth-buffered `SubScene` with a perspective camera and infinite Y-axis rotation transition.
-
-44. **What is the graceful 3D fallback?**  
-    The controller checks JavaFX `ConditionalFeature.SCENE3D`; unsupported systems receive a styled explanatory card instead.
-
-45. **How are animated counters implemented?**  
-    A JavaFX `Timeline` interpolates an integer property from zero to the live statistic.
-
-46. **How are page transitions implemented?**  
-    `FadeTransition` and `TranslateTransition` run together in a `ParallelTransition` whenever content changes.
-
-47. **What does the test suite isolate?**  
-    Every test uses its own temporary SQLite file and clears seeded rows before arranging test data.
-
-48. **Which feature tests demonstrate tag correctness?**  
-    CRUD verifies tag persistence, search finds a note by tag, recommendations compare tag sets, and analytics counts usage.
-
-49. **Why are the JavaFX dependencies managed by Maven?**  
-    Maven resolves matching modules and native libraries, avoiding manual SDK path configuration in IDEs.
-
-50. **What would be a sensible future improvement?**  
-    SQLite FTS5 could improve search for very large vaults while preserving offline operation and the same layered architecture.
+Sign in, add a subject, add a tagged resource, search for its tag, create a high-priority task, answer a quiz question, show the updated analytics, then run the synchronization and JDBC Lab panels. In code, show `KnowledgeItem`, `JdbcDao.create()` and `LabService.sync()`.

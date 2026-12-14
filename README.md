@@ -1,100 +1,86 @@
-# KnowVault – Personal Knowledge Base & Smart Notes
+# KnowVault — 3D Smart Knowledge & Learning Management System
 
-KnowVault is an offline-first JavaFX desktop knowledge manager. Notes, categories, tags, history, searches, activity and view counts are stored in a local SQLite database. The dashboard and analytics are calculated from that database—there are no hardcoded statistics.
+KnowVault is a Java 21 + JDBC + MySQL study workspace with a responsive HTML/CSS/JavaScript frontend. A small built-in Java HTTP server serves the UI and JSON API. The UI uses a real Three.js particle scene (bundled locally), Chart.js charts, and Lucide icons. Data stays in MySQL across restarts.
+
+The interface uses an editorial visual design inspired by [NOVAK](https://novak.framer.ai/): oversized typography, spacious numbered sections, warm paper workspace pages, and a dark particle driven landing page. The original Java services, authentication, MySQL data model, and study features remain in place. The visual overrides live in `src/main/resources/web/editorial.css`, so the core UI and behavior remain easy to trace.
 
 ## Requirements
 
-- JDK 25 or newer (the project compiles with `--release 25`)
-- Maven 3.9+ or internet access on the first Maven Wrapper run
-- Windows, macOS or Linux with a graphical desktop
+- JDK 21 (the Maven build targets Java 21)
+- MySQL 8 Community Server and optionally MySQL Workbench
+- Maven 3.9+ **or** the included Maven Wrapper (`mvnw`, `mvnw.cmd`)
+- A modern browser with WebGL for the 3D background; the rest of the app works if WebGL is unavailable
 
-## Run
+## Setup with MySQL Workbench
 
-```bash
-./run.sh
-```
+1. Start MySQL Server. In Workbench, connect to your local server as an administrator.
+2. Choose **File → Open SQL Script**, open `database.sql`, and click the lightning-bolt **Execute** button. This creates the `knowvault` database, tables, indexes, foreign keys, and demo data. Re-running the script keeps existing records and refreshes only the fixed sample rows.
+3. In a new query tab, create a dedicated local database account (change the password):
 
-On Windows, double-click `run.bat`, or run:
+   ```sql
+   CREATE USER IF NOT EXISTS 'knowvault'@'localhost' IDENTIFIED BY 'change-me';
+   GRANT SELECT, INSERT, UPDATE, DELETE ON knowvault.* TO 'knowvault'@'localhost';
+   ```
 
-```bat
-run.bat
-```
+4. Copy `config.example.properties` to `config.properties`. Set `db.user`, `db.password`, and if needed `db.url`. The file is excluded from Git and the ZIP. You can also use `KNOWVAULT_DB_URL`, `KNOWVAULT_DB_USER`, `KNOWVAULT_DB_PASSWORD`, and `KNOWVAULT_PORT` environment variables.
+5. Run:
 
-Direct Maven commands (replace `mvn` with `./mvnw` when Maven is not installed):
+   ```bash
+   ./mvnw test
+   ./run.sh
+   ```
 
-```bash
-mvn clean test
-mvn javafx:run
-mvn clean package
-```
+6. Open [http://localhost:8080](http://localhost:8080).
 
-The persistent database is created at `~/.knowvault/knowvault.db`. Three sample Java notes are inserted only when a brand-new database contains no notes. Delete that file only if you intentionally want a clean database.
+Opening `src/main/resources/web/index.html` directly shows a styled preview and a launch prompt. Login, notes, analytics and other data features work only at the local server address above because they use the Java API and MySQL database.
 
-## Features
+On Windows, use `mvnw.cmd test` and `run.bat`. The ZIP includes `dist/KnowVault.jar` with runtime dependencies; the run scripts use it directly. To rebuild it, run `./mvnw package` and copy `target/knowvault-final-1.0.0-jar-with-dependencies.jar` to `dist/KnowVault.jar`. Run from this project folder so Java can read `config.properties`. The Maven Wrapper downloads Maven and dependencies the first time you rebuild. Frontend libraries are bundled locally with license notices in `licenses/`. Google Fonts are optional; system fonts are used offline.
 
-- Create, edit, delete, favorite, categorize and tag notes
-- Debounced, background keyword search over title, content and tag names
-- Jaccard similarity recommendations based on shared tags
-- Automatic pre-edit history snapshots and one-click restoration
-- Individual and collection exports to UTF-8 TXT or correctly quoted CSV
-- Recently edited, most-viewed, favorites, sorting and persisted view counts
-- Database-backed counters, tag/category charts, topic frequency and tag cloud
-- Pinterest-inspired blush, dusty-rose and mauve glassmorphism UI with hover/glow states, transitions, animated counters and a rotating JavaFX 3D sphere
-- Automatic non-3D fallback when JavaFX reports that `SCENE3D` is unavailable
-- Foreign keys, constraints, indexes, transactions and rollback
-- Background JavaFX `Task` and executor-based data work
+### Demo login
 
-## Project structure
+| Email | Password |
+| --- | --- |
+| `demo@knowvault.local` | `KnowVault@123` |
+
+The first server start replaces the demo password marker in `database.sql` with its SHA-256 digest. This login is intended for the local academic demo, not a public multi-user deployment. The server binds to `127.0.0.1` only.
+
+## Run in an IDE
+
+**VS Code:** Install Extension Pack for Java, open this folder, select JDK 21, let Maven import, run `com.knowvault.App` with working directory set to this folder. Run JUnit with the Java Test Runner. The easiest route is the integrated terminal: `./mvnw test` and `./run.sh`.
+
+**IntelliJ IDEA:** Open `pom.xml` as a Maven project, set Project SDK and Maven JRE to JDK 21, run `com.knowvault.App` with working directory this folder, or run `exec:java`. Run `KnowVaultTest` for tests.
+
+**Eclipse:** Import → Maven → Existing Maven Projects, select this folder, set Java 21, then Run As → Maven build with goal `exec:java`. For tests, Run As → JUnit Test on `KnowVaultTest`.
+
+## What works
+
+- Subjects, categories and collections: add, edit, delete
+- Resources/bookmarks: CRUD, URL, type, subject, category, collection, tags, favorite, progress, search/filter/sort, grid/list, CSV/TXT export, CSV import
+- Notes: CRUD, subject, category, tags, pin, search/filter/sort, CSV/TXT export, CSV import
+- Study tasks: priorities, deadlines, completion and a priority queue
+- Flashcards: CRUD and animated flip
+- Quizzes: CRUD questions, answer attempts, correct/incorrect tracking and score
+- Dashboard and analytics from live database records; recent activity and weekly chart
+- Java Concepts Lab: live collections, threading, synchronization, producer–consumer, executor, JDBC metadata, Stream API and file demonstrations
+- Scheduled deadline check on a daemon scheduler; heavier requests handled by a thread pool
+
+CSV import accepts a header row. Resources recognize `title,description,url,kind`; notes recognize `title,content`. Exports include database columns; importing an export creates new records from the supported fields. A blank database shows empty states until data is added.
+
+## Project layout
 
 ```text
+database.sql                    MySQL schema and sample data
+config.example.properties      database and port configuration template
 src/main/java/com/knowvault/
-├── controller/   UI coordination and background tasks
-├── database/     SQLite connection and schema initialization
-├── exception/    Domain-specific failures
-├── model/        Notes, tags, categories, history and analytics records
-├── repository/   Generic persistence contract and JDBC repositories
-├── service/      Validation, use cases, concurrency and exports
-├── util/         CSV and text analytics helpers
-└── view/         Reusable JavaFX shell
+  App.java                     local HTTP server and JSON routes
+  database/Database.java        DriverManager connections and metadata
+  repository/                   generic repository contract, validated JDBC DAO
+  service/                      auth, analytics, file I/O, planner, Concepts Lab
+  model/                        OOP knowledge-item model
+  util/                         generic ID index
+  exception/                    domain validation error
+src/main/resources/web/         responsive frontend and bundled JS libraries
+src/test/java/                  JUnit integration tests (isolated H2 MySQL mode)
 ```
 
-Resources live under `src/main/resources`; tests live under `src/test/java`.
-
-## IntelliJ IDEA
-
-1. Install JDK 25 or newer and Maven 3.9+.
-2. Choose **File → Open** and select this folder's `pom.xml`.
-3. Set **Project SDK** and Maven runner JRE to JDK 25 or newer.
-4. Wait for Maven import.
-5. Run the `javafx:run` Maven goal, or run `com.knowvault.KnowVaultApp` using the generated Maven classpath.
-6. Run tests from `KnowVaultIntegrationTest` or the Maven `test` goal.
-
-No manual JavaFX SDK/module-path configuration is needed when using Maven.
-
-## Eclipse
-
-1. Install JDK 25 or newer, Maven 3.9+, and Eclipse IDE for Java Developers.
-2. Choose **File → Import → Maven → Existing Maven Projects** and select this folder.
-3. Confirm the project JRE is Java 25 or newer (**Properties → Java Build Path**).
-4. Use **Run As → Maven build…**, goal `javafx:run`.
-5. Use **Run As → JUnit Test** on the test class, or Maven goal `test`.
-
-If Eclipse reports stale dependencies, choose **Maven → Update Project**.
-
-## Build output
-
-`mvn clean package` produces:
-
-- `target/knowvault-1.0.0.jar`
-- `target/lib/` with runtime dependencies for the current platform
-- Surefire test reports in `target/surefire-reports/`
-
-For cross-platform distribution, build on the destination OS (OpenJFX native artifacts are platform-specific) or simply distribute the source project and run through Maven.
-
-## Data and privacy
-
-KnowVault makes no network requests at runtime. Exports are written only to the location selected by the user. SQLite connections are short-lived, and foreign keys are enabled for every connection.
-
-## Testing
-
-The JUnit 5 integration suite uses an isolated temporary SQLite database. It tests CRUD, input validation, search, tags, recommendations, history/restore, exports, copying and analytics. See `PROJECT_REPORT.md` for design details and `JAVA_CONCEPT_MAPPING.md` for syllabus traceability.
+See `ARCHITECTURE.md`, `SYLLABUS_MAPPING.md`, `TESTING.md`, and `VIVA_QUESTIONS.md` for the code walkthrough.

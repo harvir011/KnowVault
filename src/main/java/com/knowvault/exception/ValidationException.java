@@ -1,5 +1,2 @@
 package com.knowvault.exception;
-
-public final class ValidationException extends KnowVaultException {
-    public ValidationException(String message) { super(message); }
-}
+public class ValidationException extends RuntimeException { public ValidationException(String message) { super(message); } }

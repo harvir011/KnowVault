@@ -1,11 +1,11 @@
 package com.knowvault.repository;
-
+import java.sql.SQLException;
 import java.util.List;
-import java.util.Optional;
-
-public interface GenericRepository<T, ID> {
-    T save(T entity);
-    Optional<T> findById(ID id);
-    List<T> findAll();
-    void deleteById(ID id);
+import java.util.Map;
+public interface GenericRepository<T> {
+    List<T> all(String query, String sort) throws SQLException;
+    T find(long id) throws SQLException;
+    long create(Map<String,Object> values) throws SQLException;
+    boolean update(long id, Map<String,Object> values) throws SQLException;
+    boolean delete(long id) throws SQLException;
 }
